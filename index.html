@@ -193,6 +193,30 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+
+<button id="enableNotifications">
+  🔔 Benachrichtigungen aktivieren
+</button>
+
+<script>
+document.getElementById("enableNotifications")
+  .addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      alert("Benachrichtigungen werden nicht unterstützt.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+      new Notification("NEXTSTEP 🚀", {
+        body: "Benachrichtigungen sind aktiviert!"
+      });
+    } else {
+      alert("Benachrichtigungen wurden nicht erlaubt.");
+    }
+  });
+</script>
 </body>
 </html> 
 
