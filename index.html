@@ -33,10 +33,246 @@ main{padding:28px;max-width:1500px;width:100%;margin:auto}.topbar{display:flex;j
     <button data-page="money"><span class="ico">€</span>Sparziele</button>
     <button data-page="goals"><span class="ico">◎</span>Ziele</button>
     <button data-page="careers"><span class="ico">⌘</span>Berufe & Studium</button>
-    <button data-page="assistant"><span class="ico">✦</span>Assistent</button>
-  </nav>
-  <div class="side-bottom">Dein persönlicher Bereich für Planung, Lernen und Zukunft. Deine Daten bleiben lokal in diesem Browser gespeichert.</div>
-</aside>
+    
+<section id="assistant" class="section">
+  <div class="nextstep-ai">
+    <div class="ai-status">
+      <span class="ai-dot"></span>
+      NEXTSTEP AI · ONLINE
+    </div>
+
+    <h2>NEXTSTEP AI</h2>
+    <p class="ai-subtitle">Your personal assistant</p>
+
+    <div class="ai-orb">
+      <div class="ai-orb-inner">AI</div>
+    </div>
+
+    <p id="aiStatus">Bereit. Wie kann ich dir helfen?</p>
+
+    <div id="aiChat" class="ai-chat">
+      <div class="ai-message">
+        NEXTSTEP AI: Hallo! Was steht heute an?
+      </div>
+    </div>
+
+    <div class="ai-input">
+      <input id="aiInput"
+        type="text"
+        placeholder="Schreib mir etwas..." />
+      <button onclick="sendAIMessage()">➤</button>
+    </div>
+
+    <button class="ai-mic" onclick="startAIListening()">
+      🎙️ Sprechen
+    </button>
+  </div>
+</section>
+
+<style>
+.nextstep-ai {
+  background: #080e16;
+  border: 1px solid #183b45;
+  border-radius: 22px;
+  padding: 25px;
+  color: white;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0,190,220,.10);
+}
+
+.ai-status {
+  color: #43d9c5;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.ai-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #43d9c5;
+  border-radius: 50%;
+  margin-right: 7px;
+  box-shadow: 0 0 10px #43d9c5;
+}
+
+.nextstep-ai h2 {
+  letter-spacing: 4px;
+  margin-bottom: 4px;
+}
+
+.ai-subtitle {
+  color: #8496a8;
+  font-size: 13px;
+}
+
+.ai-orb {
+  width: 145px;
+  height: 145px;
+  margin: 28px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, #164c63, #07111c 70%);
+  border: 2px solid #35c9d4;
+  box-shadow: 0 0 25px #087c91;
+  display: grid;
+  place-items: center;
+  animation: aiPulse 3s infinite;
+}
+
+.ai-orb-inner {
+  color: #7df5ff;
+  font-size: 35px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 15px #35c9d4;
+}
+
+@keyframes aiPulse {
+  50% { box-shadow: 0 0 40px #087c91; }
+}
+
+.ai-chat {
+  text-align: left;
+  background: #101b28;
+  padding: 14px;
+  border-radius: 13px;
+  min-height: 65px;
+  margin: 20px 0;
+  color: #d7e5ed;
+  font-size: 14px;
+}
+
+.ai-message {
+  margin-bottom: 9px;
+}
+
+.ai-input {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid #294454;
+  background: #101b28;
+  color: white;
+}
+
+.ai-input button, .ai-mic {
+  background: #123d45;
+  color: #7df5ff;
+  border: 1px solid #35c9d4;
+  border-radius: 10px;
+  padding: 12px 17px;
+  cursor: pointer;
+}
+
+.ai-mic {
+  width: 100%;
+  margin-top: 12px;
+}
+</style>
+
+<script>
+function aiReply(message) {
+  const text = message.toLowerCase();
+
+  if (text.includes("hallo") || text.includes("hi"))
+    return "Hallo! Schön, dass du da bist. Was machen wir heute?";
+
+  if (text.includes("aufgaben") || text.includes("schule"))
+    return "Lass uns deine Schulaufgaben Schritt für Schritt angehen.";
+
+  if (text.includes("handball") || text.includes("training"))
+    return "Zeit für deinen nächsten Schritt! Wie läuft dein Training?";
+
+  if (text.includes("motivation"))
+    return "Bleib dran. Kleine Fortschritte bringen dich deinen Zielen näher.";
+
+  if (text.includes("hilfe"))
+    return "Ich kann dir bei Planung, Zielen, Schule und Organisation helfen.";
+
+  return "Interessant! Erzähl mir etwas mehr, damit ich dir besser helfen kann.";
+}
+
+function addAIMessage(sender, message) {
+  const chat = document.getElementById("aiChat");
+  const div = document.createElement("div");
+  div.className = "ai-message";
+  div.textContent = sender + ": " + message;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speakAI(message) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+  speech.lang = "de-DE";
+  speech.rate = 0.88;
+  speech.pitch = 0.78;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function sendAIMessage() {
+  const input = document.getElementById("aiInput");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addAIMessage("DU", message);
+
+  const answer = aiReply(message);
+  addAIMessage("NEXTSTEP AI", answer);
+  speakAI(answer);
+
+  input.value = "";
+}
+
+function startAIListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("aiStatus").textContent =
+      "Spracherkennung wird hier nicht unterstützt.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "de-DE";
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    document.getElementById("aiStatus").textContent =
+      "Ich höre zu...";
+  };
+
+  recognition.onresult = (event) => {
+    document.getElementById("aiInput").value =
+      event.results[0][0].transcript;
+    sendAIMessage();
+  };
+
+  recognition.onerror = () => {
+    document.getElementById("aiStatus").textContent =
+      "Spracherkennung konnte nicht gestartet werden.";
+  };
+
+  recognition.onend = () => {
+    document.getElementById("aiStatus").textContent =
+      "Bereit. Wie kann ich dir helfen?";
+  };
+
+  recognition.start();
+}
+</script>
 <main>
 <header class="topbar"><div><div class="eyebrow">Your future starts now</div><h1 id="pageTitle">Dein Überblick</h1><div class="muted" id="todayText"></div></div><div class="top-actions"><select class="theme-select" id="themeSelect" aria-label="Design auswählen"><option value="blue">Design: Ocean</option><option value="violet">Design: Violet</option><option value="green">Design: Forest</option><option value="orange">Design: Sunset</option><option value="red">Design: Ruby</option></select><button class="btn secondary" onclick="exportData()">↧ Backup</button></div></header><section class="page active" id="page-home">
 <div class="grid">
